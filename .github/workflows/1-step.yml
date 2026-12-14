@@ -5,6 +5,7 @@ on:
     # Trigger on pushes to any branch except the protected `main` branch
     branches-ignore:
       - main
+      - codex/*
 
 permissions:
   contents: read
@@ -60,13 +61,14 @@ jobs:
       - name: Check branch name is correct
         id: check-branch
         continue-on-error: true
-        run: |
-          if [[ "${GITHUB_REF}" == "refs/heads/accelerate-with-copilot" || "${GITHUB_REF}" == refs/heads/codex/* ]]; then
-            echo "Branch check passed for ${GITHUB_REF}"
-            exit 0
-          fi
-          echo "Branch check failed for ${GITHUB_REF}"
-          exit 1
+        uses: skills/action-keyphrase-checker@v1
+        with:
+          # Check the branch ref directly
+          text: ${{ github.ref }}
+          keyphrase: accelerate-with-copilot
+          case-sensitive: true
+          minimum-occurrences: 1
+          maximum-occurrences: 1
 
       - name: Update comment - step results
         uses: GrantBirki/comment@v2.1.1
@@ -79,7 +81,7 @@ jobs:
           vars: |
             step_number: 1
             results_table:
-              - description: "Checked that branch name is accelerate-with-copilot or codex/*"
+              - description: "Checked that branch name is accelerate-with-copilot"
                 passed: ${{ steps.check-branch.outcome == 'success' }}
 
       # END: Check practical exercise
